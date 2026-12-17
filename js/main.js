@@ -62,22 +62,54 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => input.keys.delete(e.code));
 addEventListener('blur', () => { input.keys.clear(); input.mouseDown = false; });
+// Maus. Chrome unter Windows schickt manchmal riesige Fake-Sprünge (→ plötzliche 180°-Drehung).
+// Die werden verworfen, ebenso die ersten Events direkt nach dem Einfangen der Maus.
+let lockedAt = 0;
+let lastMove = 0;
 addEventListener('mousemove', e => {
-  if (document.pointerLockElement) { input.dx += e.movementX; input.dy += e.movementY; }
+  if (!document.pointerLockElement) return;
+  if (performance.now() - lockedAt < 120) return;
+  const dx = e.movementX, dy = e.movementY;
+  const mag = Math.max(Math.abs(dx), Math.abs(dy));
+  if (mag > 600 || (mag > 200 && mag > lastMove * 6 + 40)) { lastMove = 0; return; }
+  lastMove = mag;
+  input.dx += dx;
+  input.dy += dy;
 });
+
+// Maus-Empfindlichkeit (Regler im Titel- und Pause-Menü, wird gespeichert)
+const settings = { sens: parseFloat(localStorage.getItem('streamslander.sens')) || CONFIG.player.defaultSensFactor };
+function applySens(v) {
+  settings.sens = Math.min(2, Math.max(0.05, v));
+  player.sensFactor = settings.sens;
+  localStorage.setItem('streamslander.sens', settings.sens);
+  for (const el of document.querySelectorAll('.sens')) el.value = settings.sens;
+  for (const el of document.querySelectorAll('.sensval')) el.textContent = settings.sens.toFixed(2);
+}
+for (const el of document.querySelectorAll('.settings')) {
+  el.addEventListener('click', e => e.stopPropagation());
+  el.addEventListener('mousedown', e => e.stopPropagation());
+}
+for (const el of document.querySelectorAll('.sens')) el.addEventListener('input', () => applySens(parseFloat(el.value)));
+applySens(settings.sens);
 addEventListener('mousedown', e => { if (e.button === 0 && document.pointerLockElement) input.mouseDown = true; });
 addEventListener('mouseup', e => { if (e.button === 0) input.mouseDown = false; });
 addEventListener('wheel', e => { if (document.pointerLockElement) input.wheel += Math.sign(e.deltaY); });
 
 function lockPointer() {
   try {
-    const p = renderer.domElement.requestPointerLock();
-    if (p && p.catch) p.catch(() => {});
+    // unadjustedMovement = rohe Mausdaten ohne Windows-Beschleunigung (falls der Browser das kann)
+    const p = renderer.domElement.requestPointerLock({ unadjustedMovement: true });
+    if (p && p.catch) p.catch(() => {
+      // Browser kann keine rohen Mausdaten → normal einfangen
+      try { const q = renderer.domElement.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch (e) { /* egal */ }
+    });
   } catch (e) { /* z. B. in eingebetteten Vorschauen nicht erlaubt */ }
 }
 
 document.addEventListener('pointerlockchange', () => {
   const locked = !!document.pointerLockElement;
+  if (locked) { lockedAt = performance.now(); lastMove = 0; }
   if (!locked && wasLocked && (state === 'play' || state === 'dead')) pause();
   wasLocked = locked;
 });
@@ -108,7 +140,7 @@ function startGame() {
   hud.hide('title');
   hud.show('hud');
   state = 'play';
-  hud.message('Folge dem Gang. Hör auf die Musik.', 3500);
+  hud.message('Folge dem Gang. Hör auf die Musik. (ESC = Maus-Empfindlichkeit)', 4000);
   hud.ticker(CONFIG.ticker);
 }
 
@@ -236,13 +268,31 @@ function respawn() {
   }
 }
 
+// Flashes im Takt der Kampfmusik: jeder Beat leuchtet der Rand kurz, jeder 4. stärker
+let lastBeat = null;
+const PULSE_COLOR = { blizzFight: '#9fe8ff', titanFight: '#b04dff', boss: '#ff2e63' };
+function beatPulse() {
+  const b = fight ? music.beat() : null;
+  if (b == null) { lastBeat = null; return; }
+  if (b !== lastBeat) {
+    if (lastBeat != null) {
+      const color = PULSE_COLOR[music.current.name] || '#ff2e63';
+      if (b % 4 === 0) { fx.pulse(color, 0.55, 380); if (b % 16 === 0) fx.flash(color, 0.1, 220); }
+      else fx.pulse(color, 0.25, 220);
+    }
+    lastBeat = b;
+  }
+}
+
 // Gags beim Vorbeilaufen (Marbles-Tür, ELE SPONGEBOB)
 function checkTriggers() {
   for (const t of level.triggers) {
     const inside = Math.hypot(player.pos.x - t.x, player.pos.z - t.z) < t.r;
     if (inside && !t.inside) {
       hud.message(t.say[t.i++ % t.say.length], 2600);
-      if (t.ele) music.wobble();
+      if (t.ele) { music.wobble(); music.ele(true); }
+    } else if (!inside && t.inside && t.ele) {
+      music.ele(false);
     }
     t.inside = inside;
   }
@@ -291,6 +341,7 @@ function update(dt) {
   for (const p of level.props) p.update(dt, hud);
   checkTriggers();
   hud.tickerVisible(!fight);
+  beatPulse();
 
   // Musik: jeder Song wird lauter, je näher man kommt. In Kämpfen läuft die Kampfmusik.
   if (!fight) {

@@ -11,7 +11,12 @@ export class MusicDirector {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0; // startet still, die Räume regeln hoch
-      this.master.connect(this.ctx.destination);
+      this.duck = this.ctx.createGain(); // senkt die Spielmusik ab (ELE SPONGEBOB)
+      this.master.connect(this.duck).connect(this.ctx.destination);
+      this.eleGain = this.ctx.createGain();
+      this.eleGain.gain.value = 0;
+      this.eleGain.connect(this.ctx.destination);
+      this.eleSrc = null;
       this.sfxGain = this.ctx.createGain();
       this.sfxGain.gain.value = 0.35;
       this.sfxGain.connect(this.ctx.destination);
@@ -86,6 +91,53 @@ export class MusicDirector {
     g.setValueAtTime(when > this.now() ? (track.section.gain ?? 1) : g.value, when);
     g.linearRampToValueAtTime(0, when + f);
     try { track.src.stop(when + f + 0.05); } catch (e) { /* schon gestoppt */ }
+  }
+
+  // ELE SPONGEBOB blendet ein (Spielmusik wird leise) bzw. wieder aus
+  ele(on) {
+    if (!this.ctx) return;
+    const s = this.cfg.sections.ele, buffer = s && this.buffers[s.track];
+    if (!buffer) return;
+    const t = this.now();
+    if (on) {
+      if (this.eleSrc) { try { this.eleSrc.stop(); } catch (e) { /* egal */ } }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      src.loopStart = s.start;
+      src.loopEnd = s.end;
+      src.connect(this.eleGain);
+      src.start(t, s.start);
+      this.eleSrc = src;
+      this.eleGain.gain.cancelScheduledValues(t);
+      this.eleGain.gain.setValueAtTime(this.eleGain.gain.value, t);
+      this.eleGain.gain.linearRampToValueAtTime(this.cfg.eleVolume * (s.gain ?? 1), t + 1.4);
+      this.duck.gain.cancelScheduledValues(t);
+      this.duck.gain.setValueAtTime(this.duck.gain.value, t);
+      this.duck.gain.linearRampToValueAtTime(0.05, t + 1.4);
+    } else {
+      this.eleGain.gain.cancelScheduledValues(t);
+      this.eleGain.gain.setValueAtTime(this.eleGain.gain.value, t);
+      this.eleGain.gain.linearRampToValueAtTime(0, t + 1);
+      this.duck.gain.cancelScheduledValues(t);
+      this.duck.gain.setValueAtTime(this.duck.gain.value, t);
+      this.duck.gain.linearRampToValueAtTime(1, t + 1);
+      const src = this.eleSrc;
+      this.eleSrc = null;
+      if (src) try { src.stop(t + 1.05); } catch (e) { /* egal */ }
+    }
+  }
+
+  // Aktueller Beat im Kampf-Abschnitt (für Flashes im Takt) oder null
+  beat() {
+    const c = this.current;
+    if (!c || !c.section.bpm || !this.ctx) return null;
+    const len = c.section.end - c.section.start;
+    let pos = this.now() - c.startedAt;
+    if (pos < 0) return null;
+    if (c.section.loop) pos %= len;
+    const b = (pos - c.section.beat0) / (60 / c.section.bpm);
+    return b < 0 ? null : Math.floor(b);
   }
 
   // ELE-SPONGEBOB-Gag: die Musik eiert kurz

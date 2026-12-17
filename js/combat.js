@@ -180,7 +180,9 @@ export class Combat {
   explode(pos, w, direct) {
     this.explosion(pos, w.radius, 0xff8a00);
     fx.sfx('boom');
-    fx.shake(Math.max(0.12, 0.7 - pos.distanceTo(this.player.chest()) / 30));
+    const near = pos.distanceTo(this.player.chest());
+    fx.shake(Math.max(0.12, 0.7 - near / 30));
+    if (near < 25) fx.flash('#ff8a00', 0.12 * (1 - near / 25) + 0.04, 160);
     let hitAny = false, shield = false;
     for (const s of this.shootables()) {
       const d = s.center.distanceTo(pos) - s.radius;

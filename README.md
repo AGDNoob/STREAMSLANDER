@@ -38,7 +38,7 @@ Die Dimension-Zeiten sind auf den Takt gelegt (~115 BPM), damit die Loops sauber
 ### Titan Complex
 
 - „HAS LDM: NO“: kein Schild, dafür viel HP und harte Attacken.
-- Ab 50 % kommt der **XL-Modus**: Er wird größer und schneller und spammt Spiralen, Ball-Regen und Glatzen-Raketen.
+- Ab 60 % kommt der **XL-Modus**: Er wird größer und schneller und feuert immer zwei Attacken auf einmal.
 
 In den Arenen gibt es **Deckung**: Säulen blocken Laser, Orbs und Schüsse, und auf niedrigen Plattformen laufen Bodenwellen und Lava unter dir durch.
 
@@ -69,6 +69,7 @@ Die Songs kommen aus dem Geometry-Dash-Ordner (`%LOCALAPPDATA%\GeometryDash\<Son
 
 - `assets/audio/dimension.mp3`: 709578, Dimension (Black Blizzard)
 - `assets/audio/accelerate.mp3`: 576177, Accelerate (SITE)
+- `assets/audio/ele.mp3`: ELE SPONGEBOB (aus `Music\Downloads`, für die ELE-Zone)
 - `assets/audio/godcomplex.mp3`: 723722, God Complex RMX (Titan Complex)
 
 Fehlt eine Datei, spielt das Game Platzhalter-Beeps. Die Zeiten stehen in `js/config.js` (`music.sections`), welcher Raum was spielt in `js/level.js`.
@@ -79,7 +80,7 @@ Fehlt eine Datei, spielt das Game Platzhalter-Beeps. Die Zeiten stehen in `js/co
 - **Steve** wird gesucht (732 Demons), später das Update: 733, weiterhin vermisst.
 - **Wildschwein**: erst A3 Richtung Köln, später „hier. gerade eben.“
 - **Marbles-Tür**: geht nie auf. „gleich.“
-- **ELE SPONGEBOB-Zone**: plexi macht es an, die Musik eiert kurz.
+- **ELE SPONGEBOB-Zone**: plexi macht es an, die Musik eiert kurz, dann blendet der echte ELE-SPONGEBOB-Song ein (ab Sekunde 22), solange du in der Zone stehst.
 - **Monster White** ist die Heilung (Vorrat: kritisch).
 - **Tung Tung Tung Sahur** mit Holz und Triple-T-Poster.
 - Tod in Minibossen: „WEGGEWEHT – Vorfall Nr. X · Jughead wurde informiert“.
@@ -103,6 +104,9 @@ python -m http.server 8080
 Dann http://localhost:8080 öffnen. Three.js wird beim Start aus dem Internet (jsDelivr) geladen.
 
 ## Steuerung
+
+Maus-Empfindlichkeit: Regler im Titelbildschirm und im Pause-Menü (ESC), wird im Browser gespeichert.
+In Kämpfen leuchtet der Bildschirmrand im Takt der Musik.
 
 | Taste | Aktion |
 |---|---|

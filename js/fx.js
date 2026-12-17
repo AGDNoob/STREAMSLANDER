@@ -24,6 +24,19 @@ export const fx = {
     }, 16);
   },
 
+  // Pulsierender Rand im Takt der Musik (blendet nicht, nur die Ränder leuchten)
+  pulse(color = '#ff2e63', strength = 0.25, ms = 260) {
+    const el = document.getElementById('pulse');
+    if (!el) return;
+    el.style.transition = 'none';
+    el.style.boxShadow = `inset 0 0 160px 30px ${color}`;
+    el.style.opacity = strength;
+    requestAnimationFrame(() => {
+      el.style.transition = `opacity ${ms}ms ease-out`;
+      el.style.opacity = 0;
+    });
+  },
+
   // Kamera-Versatz für diesen Frame (wird vom Spieler auf die Kamera gerechnet)
   step(dt) {
     this.shakeAmt *= Math.exp(-dt * 9);

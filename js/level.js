@@ -139,7 +139,7 @@ const DECO = [
 // Stellen, an denen beim Vorbeilaufen etwas passiert
 const TRIGGERS = [
   { x: 80, z: -195, r: 3.5, say: ['Marbles: gleich.', 'Marbles: später vielleicht.', 'Marbles: gleich gleich.', 'Marbles-Hungersnot: Tag 412.', 'Marbles: ...gleich.'] },
-  { x: -8, z: -385, r: 3.5, say: ['plexi hat ELE SPONGEBOB angemacht.', 'plexi hat ELE SPONGEBOB SCHON WIEDER angemacht.'], ele: true },
+  { x: -8, z: -385, r: 5, say: ['plexi hat ELE SPONGEBOB angemacht.', 'plexi hat ELE SPONGEBOB SCHON WIEDER angemacht.'], ele: true },
 ];
 
 // =====================================================================

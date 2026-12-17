@@ -37,7 +37,7 @@ html, body {
 #title {
   background:
     linear-gradient(rgba(8, 3, 16, 0.86), rgba(8, 3, 16, 0.86)),
-    url("../assets/img/boss_site.webp") center / cover;
+    url("../assets/img/posters/demon-grind.jpg") center / cover;
 }
 
 h1 {
@@ -140,6 +140,11 @@ h2 {
 #tickertext { display: inline-block; padding-left: 100%; animation: ticker 120s linear infinite; }
 @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 
+#pulse { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.settings { margin-top: 28px; padding: 12px 18px; background: rgba(0,0,0,0.45); border: 1px solid #ff2e63; border-radius: 6px; display: inline-block; }
+.settings label { font-size: 16px; color: #ddd; display: flex; align-items: center; gap: 12px; }
+.settings input[type=range] { width: 220px; accent-color: #ff2e63; }
+.settings .sensval { min-width: 48px; font-weight: bold; color: #fff; }
 #flash { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; }
 
 #debug {

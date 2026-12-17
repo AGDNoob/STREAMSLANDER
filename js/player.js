@@ -143,8 +143,11 @@ export class Player {
 
   update(dt, input, world) {
     // Umschauen
-    this.yaw -= input.dx * P.mouseSensitivity;
-    this.pitch = clamp(this.pitch - input.dy * P.mouseSensitivity, -1.5, 1.5);
+    const sens = P.mouseSensitivity * (this.sensFactor ?? 1);
+    // pro Frame begrenzen, damit ein verirrter Sprung nie eine halbe Drehung macht
+    const dx = clamp(input.dx, -900, 900), dy = clamp(input.dy, -900, 900);
+    this.yaw = (this.yaw - dx * sens) % (Math.PI * 2);
+    this.pitch = clamp(this.pitch - dy * sens, -1.5, 1.5);
 
     // Waffen wechseln
     for (const id of this.owned) if (input.pressed.has('Digit' + W[id].slot)) this.switchTo(id);

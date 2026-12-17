@@ -9,6 +9,7 @@ export const CONFIG = {
       dimension:  'assets/audio/dimension.mp3',  // NG 709578 – Black Blizzard
       godcomplex: 'assets/audio/godcomplex.mp3', // NG 723722 – Titan Complex
       accelerate: 'assets/audio/accelerate.mp3', // NG 576177 – SITE
+      ele:        'assets/audio/ele.mp3',        // ELE SPONGEBOB (Behörden-Hintergrundmusik)
     },
     // Zeiten im Song in Sekunden (1:29.7 = 89.7).
     // gain: gleicht die Lautheit der Abschnitte an (mit ffmpeg gemessen, Ziel −16 LUFS),
@@ -17,21 +18,25 @@ export const CONFIG = {
       // --- Dimension (Black Blizzard), ~115 BPM, Grenzen auf den Takt gelegt ---
       blizzA:     { track: 'dimension', start:  0.25, end: 33.52, loop: true, gain: 0.34 }, // Einstieg (du: 0–33)
       blizzB:     { track: 'dimension', start: 33.52, end: 50.15, loop: true, gain: 0.32 }, // Pre-Drop (du: 34–50)
-      blizzFight: { track: 'dimension', start: 50.15, end: 83.41, loop: true, gain: 0.27 }, // Kampf (du: 51–ca. 1:22)
+      blizzFight: { track: 'dimension', start: 50.15, end: 83.41, loop: true, gain: 0.27, bpm: 115.4, beat0: 0.02 }, // Kampf (du: 51–ca. 1:22)
       // --- God Complex (Titan Complex) ---
       // Intro 1:39–2:04 in zwei Hälften (je 12,5 s), damit es beim Näherkommen weitergeht
       titanIntro1: { track: 'godcomplex', start:  99.0, end: 111.5, loop: true, gain: 1.27 },
       titanIntro2: { track: 'godcomplex', start: 111.5, end: 124.0, loop: true, gain: 0.93 },
-      titanFight:  { track: 'godcomplex', start: 124.0, end: 149.0, loop: true, gain: 0.29 }, // Kampf 2:04–2:29
+      titanFight:  { track: 'godcomplex', start: 124.0, end: 149.0, loop: true, gain: 0.29, bpm: 95.2, beat0: 0.29 }, // Kampf 2:04–2:29
       // --- Accelerate (SITE) ---
       loop1:   { track: 'accelerate', start:  89.70, end: 100.90, loop: true,  gain: 0.43 },
       loop2:   { track: 'accelerate', start: 101.00, end: 111.99, loop: true,  gain: 0.44 },
       loop3:   { track: 'accelerate', start: 112.00, end: 123.30, loop: true,  gain: 0.44 },
-      boss:    { track: 'accelerate', start: 123.40, end: 199.34, loop: true,  gain: 0.26 }, // = Level-Start, Bossfight
+      boss:    { track: 'accelerate', start: 123.40, end: 199.34, loop: true,  gain: 0.26, bpm: 113.2, beat0: 0.18 }, // = Level-Start, Bossfight
       credits: { track: 'accelerate', start: 199.35, end: 225.99, loop: false, gain: 1.4  }, // End Credits
+      // --- ELE SPONGEBOB: blendet ein, solange man in der ELE-Zone steht (ab Sekunde 22 wie auf Kuckuckonline)
+      ele:     { track: 'ele', start: 22, end: 279.5, loop: true, gain: 1.15 },
     },
     crossfade: 1.5,
     fightVolume: 0.85, // Lautstärke in Kämpfen (1 = voll)
+    eleVolume: 0.4,    // Lautstärke von ELE SPONGEBOB in der Zone
+    // bpm/beat0 bei den Kampf-Abschnitten: Takt für die Flashes (mit ffmpeg gemessen)
   },
 
   player: {
@@ -42,7 +47,8 @@ export const CONFIG = {
     dashSpeed: 32,
     dashTime: 0.15,
     dashCooldown: 0.65,
-    mouseSensitivity: 0.0022,
+    mouseSensitivity: 0.0022, // Grundwert; im Titel/Pause-Menü per Regler einstellbar (Faktor)
+    defaultSensFactor: 0.5,
   },
 
   weapons: {
@@ -64,10 +70,11 @@ export const CONFIG = {
       rage: { at: 0.5, text: 'HAS LDM: YES – 33% weniger Objekte, 100% mehr Wut', scale: 0.67, interval: 1.25, attacks: ['blizzard', 'orbs', 'rain', 'wave', 'spiral'] },
     },
     {
-      name: 'TITAN COMPLEX by TCTeam', image: 'assets/img/miniboss2_titan.webp', size: [13, 7.3], hp: 1150, drops: 'rocket',
-      attacks: ['orbs', 'wave', 'beam', 'spiral', 'rain', 'glatze'], interval: 1.6,
+      name: 'TITAN COMPLEX by TCTeam', image: 'assets/img/miniboss2_titan.webp', size: [13, 7.3], hp: 1400, drops: 'rocket',
+      attacks: ['orbs', 'wave', 'beam', 'spiral', 'rain', 'glatze'], interval: 1.3, level: 3,
       intro: 'HAS LDM: NO – kein Schild, nur 248,786 Objekte',
-      rage: { at: 0.5, text: 'XL-MODUS – 3m 22s pures Leiden', interval: 1.1, attacks: ['spiral', 'rain', 'glatze', 'beam', 'orbs'] },
+      // XL-Modus: ab 60 %, Stufe 4 und immer zwei Attacken auf einmal (combo)
+      rage: { at: 0.6, text: 'XL-MODUS – 3m 22s pures Leiden', interval: 1.05, level: 4, combo: true, attacks: ['spiral', 'rain', 'glatze', 'beam', 'orbs', 'wave'] },
     },
   ],
 

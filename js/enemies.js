@@ -27,8 +27,16 @@ function aimFan(from, to, count, spread) {
 //  ATTACKEN – von Minibossen und SITE gemeinsam genutzt.
 //  src: { pos, center (Boden-Mitte), section (Raum), combat }, lvl: 1–3 (Intensität)
 // =====================================================================
+// Dezente Farb-Flashes pro Attacke – mehr Intensität, ohne zu blenden
+const ATTACK_FLASH = {
+  orbs: ['#ff2e63', 0.07], wave: ['#4af0ff', 0.1], doubleWave: ['#4af0ff', 0.12], beam: ['#ff2e63', 0.1],
+  spiral: ['#b04dff', 0.1], rain: ['#ff5a2e', 0.09], glatze: ['#ffb000', 0.14], blizzard: ['#dff6ff', 0.12], lava: ['#ff7a00', 0.12],
+};
+
 export function doAttack(kind, src, player, lvl = 1) {
   const c = src.combat;
+  const fl = ATTACK_FLASH[kind];
+  if (fl) fx.flash(fl[0], fl[1], 180);
   const ground = () => new THREE.Vector3(src.pos.x, src.center.y, src.pos.z);
   switch (kind) {
     case 'orbs':
@@ -164,6 +172,10 @@ export class Miniboss {
     this.combat.spark(point, 0xffffff, 0.3);
     const rage = this.cfg.rage;
     if (rage && !this.raging && this.hp <= this.maxHp * rage.at) this.enrage();
+    // alle 10 % ein kleiner Flash
+    const step = Math.floor((this.hp / this.maxHp) * 10);
+    if (this.lastStep != null && step < this.lastStep && this.hp > 0) { fx.flash('#fff', 0.12, 160); fx.shake(0.2); }
+    this.lastStep = step;
     if (this.hp <= 0) this.die();
     return true;
   }
@@ -210,7 +222,13 @@ export class Miniboss {
       const list = (rage ? rage.attacks : this.cfg.attacks).filter(a => a !== this.lastAttack);
       const kind = list[Math.floor(Math.random() * list.length)];
       this.lastAttack = kind;
-      doAttack(kind, this, player, rage ? 3 : 2);
+      const lvl = rage ? (rage.level ?? 3) : (this.cfg.level ?? 2);
+      doAttack(kind, this, player, lvl);
+      if (rage && rage.combo) {
+        const rest = list.filter(a => a !== kind && a !== 'beam');
+        const second = rest[Math.floor(Math.random() * rest.length)];
+        if (second) this.combat.schedule(0.4, () => { if (this.alive) doAttack(second, this, player, lvl - 1); });
+      }
       this.attackCd = rage ? rage.interval : this.cfg.interval;
     }
   }
@@ -402,6 +420,7 @@ export class Boss {
             this.combat.explosion(mesh.position, 3, 0x5dff6a);
             fx.sfx('boom');
             fx.shake(0.3);
+            fx.flash('#5dff6a', 0.15, 220);
             this.combat.spawnPickup('health', mesh.position);
             const left = this.pylons.filter(q => q.alive).length;
             if (left > 0) hud.message(`LDM-Pylon zerstört – noch ${left}`, 1500);
