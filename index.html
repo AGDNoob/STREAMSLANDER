@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STREAMSLANDER</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="hitmarker"></div>
+    <div id="bossbar" class="hidden">
+      <div id="bossname"></div>
+      <div class="bar"><div id="bossfill"></div><span id="bosstext"></span></div>
+    </div>
+    <div id="ticker" class="hidden"><span id="tickertext"></span></div>
+    <div id="attempts"></div>
+    <div id="hpbox">
+      <div class="label">HP</div>
+      <div class="bar"><div id="hpfill"></div></div>
+      <div id="dash">DASH</div>
+    </div>
+    <div id="weapons"></div>
+    <div id="message"></div>
+    <div id="bigtext"><div id="bigmain"></div><div id="bigsub"></div></div>
+    <div id="damage"></div>
+    <div id="flash"></div>
+    <div id="debug" class="hidden"></div>
+  </div>
+
+  <div id="title" class="overlay">
+    <h1>STREAMSLANDER</h1>
+    <p class="sub">Ein Meme-Game. Qualität: nein. Fun: ja.</p>
+    <p class="blink">Klick zum Starten</p>
+    <div class="controls">
+      WASD bewegen · Maus zielen · Linksklick schießen<br>
+      Leertaste springen · Shift Dash · 1 / 2 / 3 oder Mausrad Waffe wechseln · ESC Pause
+    </div>
+    <p id="musicstatus" class="small"></p>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <h2>PAUSE</h2>
+    <p class="blink">Klick zum Weiterspielen</p>
+  </div>
+
+  <div id="credits" class="overlay hidden"><div id="creditsroll"></div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

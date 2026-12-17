@@ -1,0 +1,6 @@
+# Lokales Zeug, gehört nicht ins Repo
+.claude/
+__pycache__/
+*.raw
+Thumbs.db
+desktop.ini
