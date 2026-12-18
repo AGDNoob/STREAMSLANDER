@@ -130,6 +130,12 @@ export class MusicDirector {
 
   // Aktueller Beat im Kampf-Abschnitt (für Flashes im Takt) oder null
   beat() {
+    const b = this.beatF();
+    return b == null ? null : Math.floor(b);
+  }
+
+  // Wie beat(), aber mit Nachkommastellen (für 16tel)
+  beatF() {
     const c = this.current;
     if (!c || !c.section.bpm || !this.ctx) return null;
     const len = c.section.end - c.section.start;
@@ -137,7 +143,7 @@ export class MusicDirector {
     if (pos < 0) return null;
     if (c.section.loop) pos %= len;
     const b = (pos - c.section.beat0) / (60 / c.section.bpm);
-    return b < 0 ? null : Math.floor(b);
+    return b < 0 ? null : b;
   }
 
   // ELE-SPONGEBOB-Gag: die Musik eiert kurz
