@@ -70,11 +70,11 @@ export const CONFIG = {
       rage: { at: 0.5, text: 'HAS LDM: YES – 33% weniger Objekte, 100% mehr Wut', scale: 0.67, interval: 1.25, attacks: ['blizzard', 'orbs', 'rain', 'wave', 'spiral'] },
     },
     {
-      name: 'TITAN COMPLEX by TCTeam', image: 'assets/img/miniboss2_titan.webp', size: [13, 7.3], hp: 1400, drops: 'rocket',
-      attacks: ['orbs', 'wave', 'beam', 'spiral', 'rain', 'glatze'], interval: 1.3, level: 3,
+      name: 'TITAN COMPLEX by TCTeam', image: 'assets/img/miniboss2_titan.webp', size: [13, 7.3], hp: 1250, drops: 'rocket',
+      attacks: ['orbs', 'wave', 'beam', 'spiral', 'rain', 'glatze'], interval: 1.4, level: 3,
       intro: 'HAS LDM: NO – kein Schild, nur 248,786 Objekte',
       // XL-Modus: ab 60 %, Stufe 4 und immer zwei Attacken auf einmal (combo)
-      rage: { at: 0.6, text: 'XL-MODUS – 3m 22s pures Leiden', interval: 1.05, level: 4, combo: true, attacks: ['spiral', 'rain', 'glatze', 'beam', 'orbs', 'wave'] },
+      rage: { at: 0.6, text: 'XL-MODUS – 3m 22s pures Leiden', interval: 1.2, level: 4, combo: true, attacks: ['spiral', 'rain', 'glatze', 'beam', 'orbs', 'wave'] },
     },
   ],
 
@@ -91,9 +91,9 @@ export const CONFIG = {
     name: 'SITE',
     creator: 'COB3',
     image: 'assets/img/boss_site.webp',
-    hp: 2600,
-    vulnerableTime: 7,   // Sekunden ohne Schild, nachdem alle LDM-Pylonen kaputt sind
-    pylonHp: 70,
+    hp: 2350,
+    vulnerableTime: 8,   // Sekunden ohne Schild, nachdem alle LDM-Pylonen kaputt sind
+    pylonHp: 60,
     phaseTexts: {
       2: 'PHASE 2 – Level Version 13',
       3: 'PHASE 3 – EXTREME DEMON MODUS',

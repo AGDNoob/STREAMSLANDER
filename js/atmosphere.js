@@ -245,8 +245,6 @@ export class Atmosphere {
     this.scene.add(core, glowSpr);
     this.bolts.push({ core, glowSpr, life: big ? 0.45 : 0.3, max: big ? 0.45 : 0.3 });
     this.bolt = Math.max(this.bolt, big ? 1 : 0.6);
-    const d = Math.hypot(cam.position.x - ground.x, cam.position.z - ground.z);
-    setTimeout(() => fx.sfx(d < 60 ? 'crack' : 'thunder'), Math.min(900, d * 6));
   }
 
   // ------------------------------------------------------------ SITE-Screenshots

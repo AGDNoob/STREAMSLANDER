@@ -44,7 +44,7 @@ Die Dimension-Zeiten sind auf den Takt gelegt (~115 BPM), damit die Loops sauber
 
 - „HAS LDM: NO“: kein Schild, dafür viel HP und harte Attacken.
 - Ab 60 % kommt der **XL-Modus**: Er wird größer und schneller und feuert immer zwei Attacken auf einmal.
-- **Design: Gewitter.** Schon im Anmarsch (Gang C/D) regnet es und es wetterleuchtet. Im Kampf schlägt auf jeden Beat des Deathstep-Drops ein Blitz ein, auf jeden 4. eine Salve, auf jeden 16. alles auf einmal, mit Donner. Im XL-Modus noch mehr Blitze und Dauerflackern.
+- **Design: Gewitter.** Schon im Anmarsch (Gang C/D) regnet es und es wetterleuchtet. Im Kampf schlägt auf jeden Beat des Deathstep-Drops ein Blitz ein, auf jeden 4. eine Salve, auf jeden 16. alles auf einmal (ohne Sound, nur Licht). Im XL-Modus noch mehr Blitze und Dauerflackern.
 
 In den Arenen gibt es **Deckung**: Säulen blocken Laser, Orbs und Schüsse, und auf niedrigen Plattformen laufen Bodenwellen und Lava unter dir durch.
 
@@ -54,7 +54,7 @@ In den Arenen gibt es **Deckung**: Säulen blocken Laser, Orbs und Schüsse, und
 - SITE hat einen Schild („OBJECTS: 74,646“). Darauf schießen bringt nichts.
 - Zerstör die grünen **LDM-Pylonen** im Raum (sie droppen Heilung). Ab Phase 2 liegen einige oben auf Plattformen. Sind alle weg, ist der Schild für ein paar Sekunden unten. Dann voll drauf, am besten mit dem Raketenwerfer.
 - 3 Phasen (bei 33 % und 66 %). Jede Phase braucht mindestens einen Pylonen-Zyklus und hat mehr Pylonen und härtere Attacken.
-- Schwerer als die Minibosse: 2600 HP, 4–6 Pylonen mit mehr HP, nur 7 Sekunden ohne Schild, kürzere Pausen, **Kombo-Attacken** (zwei auf einmal), ab Phase 2 schießt er auch ohne Schild weiter, in Phase 3 kommt der Schneesturm dazu.
+- Schwerer als die Minibosse: 2350 HP, 4–6 Pylonen, nur 8 Sekunden ohne Schild, kürzere Pausen, **Kombo-Attacken** (zwei auf einmal), ab Phase 2 schießt er auch ohne Schild weiter, in Phase 3 kommt der Schneesturm dazu.
 
 ### Attacken (Minibosse + SITE)
 

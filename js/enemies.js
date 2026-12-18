@@ -478,7 +478,7 @@ export class Boss {
         this.mat.color.setRGB(0.55, 0.55, 0.65);
         if (this.phase >= 2) {
           this.vulnCd -= dt;
-          if (this.vulnCd <= 0) { doAttack('orbs', this, player, this.phase); this.vulnCd = 2.4; }
+          if (this.vulnCd <= 0) { doAttack('orbs', this, player, this.phase); this.vulnCd = 2.9; }
         }
         if (this.vulnT <= 0) this.endVulnerable();
       } else {
@@ -494,7 +494,7 @@ export class Boss {
         this.attackCd -= dt;
         if (this.attackCd <= 0) {
           this.attack(player);
-          this.attackCd = [1.8, 1.45, 1.15][this.phase - 1];
+          this.attackCd = [1.9, 1.55, 1.3][this.phase - 1];
         }
         if (this.pylons.length && this.pylons.every(p => !p.alive)) this.startVulnerable();
       }
