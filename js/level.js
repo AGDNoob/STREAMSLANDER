@@ -139,7 +139,7 @@ const DECO = [
 // Stellen, an denen beim Vorbeilaufen etwas passiert
 const TRIGGERS = [
   { x: 80, z: -195, r: 3.5, say: ['Marbles: gleich.', 'Marbles: später vielleicht.', 'Marbles: gleich gleich.', 'Marbles-Hungersnot: Tag 412.', 'Marbles: ...gleich.'] },
-  { x: -8, z: -385, r: 5, say: ['plexi hat ELE SPONGEBOB angemacht.', 'plexi hat ELE SPONGEBOB SCHON WIEDER angemacht.'], ele: true },
+  { x: -8, z: -385, r: 5, say: ['Der Chat hat ELE SPONGEBOB angemacht.', 'Der Chat hat ELE SPONGEBOB SCHON WIEDER angemacht.', 'Chat. Bitte. Nicht schon wieder ELE SPONGEBOB.'], ele: true },
 ];
 
 // =====================================================================
@@ -402,10 +402,12 @@ export function buildLevel(scene) {
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false })));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true }));
+  scene.add(stars);
 
   return {
     world,
+    stars,
     props,
     triggers: TRIGGERS.map(t => ({ ...t, i: 0, inside: false })),
     lock(key) { for (const g of gates[key] || []) { g.col.active = true; g.plane.visible = true; } },

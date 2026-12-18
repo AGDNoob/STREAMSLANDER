@@ -162,3 +162,13 @@ h2 {
 #creditsroll .head { font-family: Impact, sans-serif; color: #ff2e63; font-size: 38px; margin-top: 30px; }
 #creditsroll img { width: min(560px, 80vw); border: 3px solid #ff2e63; margin: 20px 0; }
 @keyframes roll { to { transform: translateY(calc(-100% - 100vh)); } }
+
+/* ---------- End-Wegpunkt ---------- */
+#waypoint {
+  position: absolute; transform: translate(-50%, -50%); text-align: center;
+  color: #ffd400; font-weight: bold; text-shadow: 0 0 8px #000, 0 0 14px rgba(255, 212, 0, 0.6);
+  animation: wp 0.8s ease-in-out infinite alternate;
+}
+#waypoint .wpicon { font-size: 30px; line-height: 1; }
+#wpdist { font-size: 15px; white-space: nowrap; }
+@keyframes wp { to { transform: translate(-50%, -50%) scale(1.15); } }

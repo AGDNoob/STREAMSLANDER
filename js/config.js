@@ -100,10 +100,21 @@ export const CONFIG = {
     },
   },
 
+  // Heil-Items: tauchen in Kämpfen regelmäßig auf, heilen aber nur ein bisschen
+  heals: {
+    every: { mini: 7, boss: 8 },   // alle x Sekunden ein neues Item in der Arena
+    max: 4,                         // höchstens so viele liegen gleichzeitig rum
+    items: [
+      { id: 'monster', hp: 14, text: '+14 HP · Monster White (Vorrat: kritisch)' },
+      { id: 'marbles', hp: 9, text: '+9 HP · Marbles (gleich.)' },
+      { id: 'lolli', hp: 9, text: '+9 HP · Baby-Lolli' },
+    ],
+  },
+
   // Eilmeldungen-Ticker oben (läuft, solange kein Kampf ist). Aus der Kuckuckonline-Behörde.
   ticker: [
     'Acer-Stuhl beantragt erneut Zeugenschutzprogramm',
-    'plexi hat ELE SPONGEBOB zum 9. Mal angemacht',
+    'Chat hat ELE SPONGEBOB zum 9. Mal angemacht',
     'Jughead meldet weitere Wegwehung (Vorfall Nr. 18)',
     'Wildschwein noch immer flüchtig – letzte Sichtung A3 Richtung Köln',
     'Marbles-Hungersnot dauert an – Tag 412',
@@ -117,6 +128,6 @@ export const CONFIG = {
     'BAFT-COIN-Kurs gefallen um 47% – Vault-Investoren in Sorge',
     'SananenBaft beleidigt weiterhin alle ohne Pause',
     'Aeternus-Verifizierung bleibt biologisch unmöglich',
-    'plexi hat in der Zwischenzeit ELE SPONGEBOB ein weiteres Mal angemacht',
+    'Chat hat in der Zwischenzeit ELE SPONGEBOB ein weiteres Mal angemacht',
   ],
 };

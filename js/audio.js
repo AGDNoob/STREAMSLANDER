@@ -208,6 +208,8 @@ export class MusicDirector {
       case 'charge': osc('sawtooth', 120, 900, 0.9, 0.12); break;
       case 'laser': noise(0.35, 0.7, 5000); osc('square', 1600, 200, 0.35, 0.2); break;
       case 'pickup': osc('square', 600, 1600, 0.18, 0.2); break;
+      case 'thunder': noise(2.2, 0.9, 520); osc('sine', 55, 28, 1.6, 0.5); break;
+      case 'crack': noise(0.3, 1.1, 7000); noise(1.6, 0.9, 700); osc('sine', 70, 25, 1.2, 0.6); break;
       case 'phase': osc('sawtooth', 80, 40, 1.2, 0.5); noise(1.0, 0.6, 600); break;
     }
   }

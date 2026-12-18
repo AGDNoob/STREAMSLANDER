@@ -7,6 +7,8 @@ import { Player } from './player.js';
 import { Miniboss, Boss } from './enemies.js';
 import { hud } from './hud.js';
 import { fx } from './fx.js';
+import { Atmosphere } from './atmosphere.js';
+import { textTexture } from './util.js';
 
 // ------------------------------------------------------------ Setup
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -32,6 +34,7 @@ updateMusicStatus();
 const level = buildLevel(scene);
 const combat = new Combat(scene, level.world);
 combat.props = level.props;
+const atmo = new Atmosphere(scene, ROOMS, level.stars);
 const player = new Player(camera, combat);
 combat.player = player;
 
@@ -51,6 +54,8 @@ let debug = false;
 let wasLocked = false;
 let currentRoom = 'start';
 let incident = 19; // Jughead-Wegwehungen (Vorfall Nr. 18 steht schon im Ticker)
+let won = false;     // SITE besiegt → Wegpunkt zum Beenden
+let healCd = 3;     // nächstes Heil-Item im Kampf
 
 // ------------------------------------------------------------ Input
 const input = { keys: new Set(), pressed: new Set(), mouseDown: false, dx: 0, dy: 0, wheel: 0 };
@@ -161,6 +166,7 @@ function resume() {
 
 function startMiniFight(arena) {
   fight = { type: 'mini', arena };
+  healCd = 3;
   level.lock(arena.key);
   arena.enemy = new Miniboss(scene, combat, arena.cfg, ROOMS[arena.key]);
   arena.enemy.onDeath = () => winMiniFight(arena);
@@ -193,6 +199,7 @@ function winMiniFight(arena) {
 
 function startBossFight(short = false) {
   fight = { type: 'boss' };
+  healCd = 3;
   level.lock('boss');
   boss.activate(short);
   music.setVolume(CONFIG.music.fightVolume, 0.1);
@@ -203,8 +210,82 @@ function startBossFight(short = false) {
 boss.onDefeated = () => {
   music.play('credits', { fade: 0.4 });
   hud.bossBar(null);
-  setTimeout(showCredits, 1800);
+  fight = null;
+  won = true;
+  level.unlock('boss');
+  waypoint.spawn();
+  setTimeout(() => hud.big('GG', 'Lauf zum Wegpunkt, um das Spiel zu beenden', 4000), 1600);
 };
+
+// ------------------------------------------------------------ End-Wegpunkt
+const waypoint = (() => {
+  const r = ROOMS.boss;
+  const pos = new THREE.Vector3((r.x0 + r.x1) / 2, r.y, (r.z0 + r.z1) / 2);
+  const g = new THREE.Group();
+  g.position.copy(pos);
+  g.visible = false;
+  scene.add(g);
+  const add = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false };
+  const beamGeo = new THREE.CylinderGeometry(1.4, 1.4, 1, 24, 1, true);
+  beamGeo.translate(0, 0.5, 0);
+  const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xffd400, opacity: 0.45, side: THREE.DoubleSide, ...add }));
+  const core = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, opacity: 0.8, side: THREE.DoubleSide, ...add }));
+  core.scale.set(0.3, 1, 0.3);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.7, 40), new THREE.MeshBasicMaterial({ color: 0xffd400, opacity: 0.9, side: THREE.DoubleSide, ...add }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.05;
+  const label = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: textTexture(['ENDE', 'hier rein'], { w: 512, h: 256, bg: null, fg: '#ffd400', font: 'bold 90px Impact, sans-serif' }),
+    transparent: true, depthWrite: false, fog: false,
+  }));
+  label.scale.set(5, 2.5, 1);
+  label.position.y = 5;
+  g.add(beam, core, ring, label);
+  const el = document.getElementById('waypoint');
+  const dist = document.getElementById('wpdist');
+  const v = new THREE.Vector3();
+  let t = 0, active = false;
+  return {
+    pos,
+    get active() { return active; },
+    spawn() { active = true; g.visible = true; t = 0; },
+    update(dt) {
+      if (!active) return;
+      t += dt;
+      const grow = Math.min(1, t / 1.2);
+      beam.scale.set(1 + Math.sin(t * 6) * 0.08, 140 * grow, 1 + Math.sin(t * 6) * 0.08);
+      core.scale.y = 140 * grow;
+      ring.rotation.z += dt * 1.5;
+      ring.scale.setScalar(1 + Math.sin(t * 4) * 0.12);
+      label.position.y = 5 + Math.sin(t * 2) * 0.3;
+      // Marker am Bildschirm (klebt am Rand, wenn der Wegpunkt nicht im Bild ist)
+      v.copy(pos).setY(pos.y + 2).project(camera);
+      const behind = v.z > 1;
+      let x = v.x, y = v.y;
+      if (behind) { x = -x; y = -y; }
+      const m = Math.max(Math.abs(x), Math.abs(y));
+      if (behind || m > 0.92) { x = (x / m) * 0.92; y = (y / m) * 0.92; }
+      el.classList.remove('hidden');
+      el.style.left = `${(x * 0.5 + 0.5) * innerWidth}px`;
+      el.style.top = `${(-y * 0.5 + 0.5) * innerHeight}px`;
+      const d = Math.hypot(player.pos.x - pos.x, player.pos.z - pos.z);
+      dist.textContent = `ENDE · ${Math.round(d)} m`;
+      if (d < 2.4 && Math.abs(player.pos.y - pos.y) < 3) endGame();
+    },
+    hideMarker() { el.classList.add('hidden'); },
+  };
+})();
+
+function endGame() {
+  if (state !== 'play') return;
+  waypoint.hideMarker();
+  const S = CONFIG.music.sections;
+  // Outro neu starten, falls es beim Hinlaufen schon zu weit gelaufen ist
+  if (!music.current || music.current.name !== 'credits' || music.position() > S.credits.start + 6) music.play('credits', { fade: 0.6, restart: true });
+  fx.flash('#ffd400', 0.6, 900);
+  fx.sfx('pickup');
+  showCredits();
+}
 
 function showCredits() {
   state = 'credits';
@@ -284,6 +365,29 @@ function beatPulse() {
   }
 }
 
+// Heil-Items: im Kampf regelmäßig ein kleines Item irgendwo in der Arena
+const down = new THREE.Vector3(0, -1, 0);
+function spawnHeals(dt) {
+  if (!fight) return;
+  healCd -= dt;
+  if (healCd > 0) return;
+  const H = CONFIG.heals;
+  healCd = fight.type === 'boss' ? H.every.boss : H.every.mini;
+  const r = ROOMS[fight.type === 'boss' ? 'boss' : fight.arena.key];
+  const inRoom = combat.pickups.filter(k => k.kind === 'health' && k.mesh.position.x > r.x0 && k.mesh.position.x < r.x1 && k.mesh.position.z > r.z0 && k.mesh.position.z < r.z1);
+  if (inRoom.length >= H.max) return;
+  for (let tries = 0; tries < 12; tries++) {
+    const x = r.x0 + 3 + Math.random() * (r.x1 - r.x0 - 6);
+    const z = r.z0 + 3 + Math.random() * (r.z1 - r.z0 - 6);
+    const floor = r.y + 20 - level.world.raycast(new THREE.Vector3(x, r.y + 20, z), down, 40);
+    if (floor > r.y + 1.5) continue; // nicht auf Säulen
+    if (Math.hypot(player.pos.x - x, player.pos.z - z) < 4) continue;
+    const item = H.items[Math.floor(Math.random() * H.items.length)];
+    combat.spawnPickup('health', new THREE.Vector3(x, floor, z), { item });
+    return;
+  }
+}
+
 // Gags beim Vorbeilaufen (Marbles-Tür, ELE SPONGEBOB)
 function checkTriggers() {
   for (const t of level.triggers) {
@@ -318,6 +422,7 @@ function update(dt) {
     deadTimer -= dt;
     combat.update(dt);
     boss.update(dt, player);
+    atmo.update(dt, { cam: camera, pos: player.pos, fight, arenas, boss, music });
     if (deadTimer <= 0) respawn();
     return;
   }
@@ -340,11 +445,14 @@ function update(dt) {
   combat.update(dt);
   for (const p of level.props) p.update(dt, hud);
   checkTriggers();
-  hud.tickerVisible(!fight);
+  spawnHeals(dt);
+  hud.tickerVisible(!fight && !won);
   beatPulse();
+  atmo.update(dt, { cam: camera, pos: player.pos, fight, arenas, boss, music });
+  waypoint.update(dt);
 
   // Musik: jeder Song wird lauter, je näher man kommt. In Kämpfen läuft die Kampfmusik.
-  if (!fight) {
+  if (!fight && !won) {
     const room = ROOMS[currentRoom];
     const arena = arenas.find(a => a.key === currentRoom);
     let sec = room.music, vol = roomVolume(room, player.pos);
@@ -412,4 +520,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Für Tests in der Konsole
-window.__game = { player, boss, combat, arenas, music, level, get state() { return state; }, get fight() { return fight; } };
+window.__game = { player, boss, combat, arenas, music, level, atmo, waypoint, camera, get state() { return state; }, get fight() { return fight; } };

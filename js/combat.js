@@ -6,6 +6,42 @@ import { CONFIG } from './config.js';
 import { makeCan } from './props.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
+
+// Heil-Items: Monster White, Marbles, Baby-Lolli
+function healMesh(id) {
+  if (id === 'marbles') {
+    const g = new THREE.Group();
+    const cols = [0x4af0ff, 0xff2e63, 0xffd400, 0x5dff6a];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.1, metalness: 0.3, emissive: cols[i], emissiveIntensity: 0.35 }));
+      const a = (i / 4) * Math.PI * 2;
+      m.position.set(Math.cos(a) * 0.22, i === 3 ? 0.22 : -0.05, Math.sin(a) * 0.22);
+      g.add(m);
+    }
+    return g;
+  }
+  if (id === 'lolli') {
+    const g = new THREE.Group();
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    for (let r = 64; r > 0; r -= 8) { x.fillStyle = (r / 8) % 2 ? '#ff5fa2' : '#fff'; x.beginPath(); x.arc(64, 64, r, 0, Math.PI * 2); x.fill(); }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 24), [
+      new THREE.MeshBasicMaterial({ color: 0xff5fa2 }), new THREE.MeshBasicMaterial({ map: tex }), new THREE.MeshBasicMaterial({ map: tex }),
+    ]);
+    disc.rotation.x = Math.PI / 2;
+    disc.position.y = 0.25;
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    stick.position.y = -0.3;
+    g.add(disc, stick);
+    return g;
+  }
+  const can = makeCan(1.1); // Monster White
+  can.children.forEach(c => { c.position.y -= 0.4; });
+  return can;
+}
 const _v = new THREE.Vector3();
 
 // Verwaltet alles, was fliegt, explodiert oder weh tut.
@@ -201,8 +237,8 @@ export class Combat {
   spawnPickup(kind, pos, data = {}) {
     let mesh;
     if (kind === 'health') {
-      mesh = makeCan(1.3); // Monster White
-      mesh.children.forEach(c => { c.position.y -= 0.5; });
+      data.item ||= CONFIG.heals.items[0];
+      mesh = healMesh(data.item.id);
     } else {
       mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: data.color ?? 0xffffff, wireframe: true }));
       const inner = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshBasicMaterial({ color: data.color ?? 0xffffff }));
@@ -377,7 +413,7 @@ export class Combat {
       k.mesh.position.y = k.baseY + Math.sin(k.t * 3) * 0.2;
       if (Math.hypot(p.pos.x - k.mesh.position.x, p.pos.z - k.mesh.position.z) < 1.4 && Math.abs(p.pos.y + 1 - k.baseY) < 1.8) {
         if (k.kind === 'health') {
-          if (p.hp < p.maxHp) { p.heal(25); k.dead = true; hud.message('+25 HP · Monster White (Vorrat: kritisch)', 1500); }
+          if (p.hp < p.maxHp) { p.heal(k.data.item.hp); k.dead = true; hud.message(k.data.item.text, 1500); fx.sfx('pickup'); }
         } else {
           p.giveWeapon(k.data.weapon);
           k.dead = true;
